@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Lightweight nucleotide sequence operations.
 
-These replace the handful of ``Bio.Seq`` helpers ``agtools`` used to depend
-on, so that sequences can be passed around as plain :class:`str` objects.
+Sequences are handled throughout ``agtools`` as plain :class:`str` objects;
+these helpers work directly on them.
 """
 
 __all__ = ["complement", "reverse_complement"]
