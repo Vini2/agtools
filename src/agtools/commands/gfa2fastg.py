@@ -6,6 +6,7 @@ from agtools import __version__
 from agtools.commands._format_checks import validate_gfa_input
 from agtools.commands._output import open_output_file
 from agtools.core._io import open_text
+from agtools.core.seqops import orient as orient_sequence
 from agtools.core.seqops import reverse_complement as _reverse_complement
 
 __author__ = "Vijini Mallawaarachchi"
@@ -144,9 +145,7 @@ def _write_fastg(
 
                 header += ";"
 
-                oriented_sequence = sequence
-                if orient == "-" and sequence != "*":
-                    oriented_sequence = reverse_complement(sequence)
+                oriented_sequence = orient_sequence(sequence, orient)
 
                 file.write(f"{header}\n{oriented_sequence}\n")
 

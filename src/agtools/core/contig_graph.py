@@ -4,6 +4,8 @@ import warnings
 
 import pandas as pd
 
+from agtools.core.seqops import gc_count
+
 
 class ContigGraph:
     """
@@ -419,10 +421,10 @@ class ContigGraph:
 
         # Streamed rather than materialised, so memory stays flat on large
         # assemblies.
-        gc_count = sum(
-            sequence.count("G") + sequence.count("C")
+        total_gc = sum(
+            gc_count(sequence)
             for sequence in (
                 self.contig_parser.get_sequence(name) for name in self.contig_names
             )
         )
-        return gc_count / total_length
+        return total_gc / total_length

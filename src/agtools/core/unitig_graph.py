@@ -7,6 +7,7 @@ import pandas as pd
 from igraph import Graph
 
 from agtools.core._io import open_text
+from agtools.core.seqops import gc_count
 
 EDGE_BATCH = 1_000_000
 
@@ -569,10 +570,10 @@ class UnitigGraph:
 
         # Streamed rather than materialised, so memory stays flat on large
         # assemblies.
-        gc_count = sum(
-            sequence.count("G") + sequence.count("C")
+        total_gc = sum(
+            gc_count(sequence)
             for sequence in (
                 self.get_segment_sequence(name) for name in self.segment_lengths
             )
         )
-        return gc_count / total_length
+        return total_gc / total_length

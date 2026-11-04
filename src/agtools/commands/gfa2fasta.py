@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 
-import re
-
 from rsbio_seq import Sequence
 
 from agtools import __version__
 from agtools.commands._format_checks import validate_gfa_input
 from agtools.commands._output import open_output_file
 from agtools.core._io import open_text
+from agtools.core.seqops import clean, wrap
 
 __author__ = "Vijini Mallawaarachchi"
 __copyright__ = "Copyright 2025, agtools Project"
@@ -53,7 +52,7 @@ def _get_segment_sequences(gfa_file: str) -> list:
                     Sequence(
                         str(strings[1]),
                         "",
-                        re.sub("[^GATC]", "", str(strings[2].strip()).upper()),
+                        clean(strings[2].strip(), placeholder=""),
                     )
                 )
 
@@ -84,8 +83,8 @@ def _write_segment_sequences(sequences: list, output_path: str) -> str:
         for record in sequences:
             output_handle.write(f">{record.id}\n")
             sequence = record.seq
-            for start in range(0, len(sequence), LINE_WIDTH):
-                output_handle.write(f"{sequence[start : start + LINE_WIDTH]}\n")
+            if sequence:
+                output_handle.write(f"{wrap(sequence, LINE_WIDTH)}\n")
 
     return output_file
 
