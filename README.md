@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Vini2/agtools/master/agtools_logo.png" width="200" title="agtools logo" alt="agtools logo">
+</p>
+
 # **agtools**: A Software Framework to Manipulate Assembly Graphs
 
 [![DOI](https://img.shields.io/badge/DOI-10.1093/bioadv/vbag126-blue)](https://doi.org/10.1093/bioadv/vbag126)
