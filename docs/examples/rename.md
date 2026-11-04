@@ -2,6 +2,11 @@
 
 *agtools* can rename segment IDs, path IDs, and walk IDs by prepending a given prefix. You can use the `rename` subcommand provided through the command-line interface. Please refer to the [CLI reference](../cli.md) for further details on the `rename` subcommand.
 
+By default, the prefix is joined to the original ID with an underscore (`_`). You can change this with the `--separator`/`-s` option.
+
+If renaming would produce an ID that already exists in the input file, *agtools* stops with an error rather than writing a graph with duplicate IDs.
+
+
 Here is an [example GFA file](https://github.com/Vini2/agtools/tree/main/docs/data/rename_ex_graph.gfa).
 
 ```text
@@ -71,3 +76,23 @@ P	TEST_seqpath2	TEST_seq4+,TEST_seq5+,TEST_seq6+	20M,20M,20M
 W	TEST_seqread1	0	*	<TEST_seq6<TEST_seqX>TEST_seq9
 W	TEST_seqread2	0	*	<TEST_seq1>TEST_seq2<TEST_seq3
 ```
+
+### Using a different separator
+
+Use the `-s` option to join the prefix to the original IDs with something other than an underscore.
+
+```bash
+agtools rename -g test_graph.gfa -p TEST -s . -o results/renamed_graph.gfa
+```
+
+This produces IDs such as `TEST.seq1`, `TEST.seqpath1` and `TEST.seqread1`.
+
+### Handling ID collisions
+
+If the input file already contains an ID identical to one that renaming would create, the command fails. For example, renaming a graph that contains both `seq1` and `TEST_seq1` with the prefix `TEST` reports:
+
+```text
+Error: Renaming would produce duplicate segment IDs. The following segment IDs already exist in the input file after renaming: TEST_seq1. Please choose a different prefix or separator.
+```
+
+Pick a different prefix, or a separator that does not appear in the existing IDs (for example `-s .`), and run the command again.

@@ -14,19 +14,20 @@ Options:
   -h, --help     Show this message and exit.
 
 Commands:
-  stats      Compute statistics about the graph
-  rename     Rename segments, paths and walks in a GFA file
-  concat     Concatenate two or more GFA files
-  filter     Filter segments from GFA file
-  clean      Clean a GFA file based on segments in a FASTA file
-  component  Extract a component containing a given segment
-  fastg2gfa  Convert FASTG file to GFA format
-  gfa2fastg  Convert GFA file to FASTG format
-  asqg2gfa   Convert ASQG file to GFA format
-  gfa2asqg   Convert GFA file to ASQG format
-  gfa2dot    Convert GFA file to DOT format (GraphViz)
-  gfa2fasta  Get segments in FASTA format
-  gfa2adj    Get adjacency matrix of the assembly graph
+  stats        Compute statistics about the graph
+  rename       Rename segments, paths and walks in a GFA file
+  concat       Concatenate two or more GFA files
+  filter       Filter segments from GFA file
+  clean        Clean a GFA file based on segments in a FASTA file
+  flye2contig  Build a contig-level GFA file from a Flye assembly graph
+  component    Extract a component containing a given segment
+  fastg2gfa    Convert FASTG file to GFA format
+  gfa2fastg    Convert GFA file to FASTG format
+  asqg2gfa     Convert ASQG file to GFA format
+  gfa2asqg     Convert GFA file to ASQG format
+  gfa2dot      Convert GFA file to DOT format (GraphViz)
+  gfa2fasta    Get segments in FASTA format
+  gfa2adj      Get adjacency matrix of the assembly graph
 ```
 
 ## `stats`
@@ -70,7 +71,10 @@ Usage: agtools rename [OPTIONS]
 Options:
   -g, --graph PATH      path(s) to the assembly graph file(s)  [required]
   -p, --prefix TEXT     prefix for the graph elements  [default: ""]
-  -o, --output FILE     path to the output file  [required]
+  -s, --separator TEXT  separator placed between the prefix and the original
+                        element ID  [default: _]
+  -o, --output FILE     path to the output file, or '-' to write to stdout
+                        [required]
   -lf, --log-file FILE  optional path to write output logs; by default no log
                         file is created
   -h, --help            Show this message and exit.
@@ -80,10 +84,18 @@ Options:
 
 * Assembly graph file in GFA format
 * Prefix to prepend to segments, paths, and walks
+* Separator to place between the prefix and the original ID (defaults to `_`)
 
 **Outputs**
 
 * Assembly graph file in GFA format with renamed elements
+
+**Notes**
+
+* An empty prefix (the default) leaves all element IDs unchanged.
+* If renaming would produce an ID that already exists in the input file, the
+  command fails with an error and writes no output. Choose a different prefix
+  or separator in that case.
 
 ## `concat`
 
@@ -172,6 +184,47 @@ Options:
 **Outputs**
 
 * Cleaned assembly graph file in GFA format. Removes segments that are not found in the FASTA file and adds sequences if they are not present in the GFA file (to be compatible with the [GFA specification](https://gfa-spec.github.io/GFA-spec/GFA1.html)).
+
+## `flye2contig`
+
+Build a contig-level GFA file from a Flye assembly graph.
+
+!!! note
+    This subcommand is specific to [Flye](https://github.com/mikolmogorov/Flye). Only Flye assemblies are supported for now, and the input must be a raw Flye `assembly_graph.gfa`, which carries one `P` record per contig in the `assembly.fasta` file.
+
+Run `agtools flye2contig --help` or `agtools flye2contig -h` to list the help message.
+
+```bash
+Usage: agtools flye2contig [OPTIONS]
+
+  Build a contig-level GFA file from a Flye assembly graph
+
+  Only Flye assemblies are supported for now.
+
+Options:
+  -g, --graph PATH      path(s) to the assembly graph file(s)  [required]
+  -f, --fasta PATH      path to the FASTA file with the final contig sequences
+                        (Flye assembly.fasta)  [required]
+  -i, --info PATH       path to the Flye assembly metadata file
+                        (assembly_info.txt)
+  -o, --output FILE     path to the output file, or '-' to write to stdout
+                        [required]
+  -lf, --log-file FILE  optional path to write output logs; by default no log
+                        file is created
+  -h, --help            Show this message and exit.
+```
+
+**Inputs**
+
+* Flye edge-level assembly graph file in GFA format (`assembly_graph.gfa`)
+* Flye FASTA file with the final contig sequences (`assembly.fasta`)
+* Flye assembly metadata file (optional; `assembly_info.txt`)
+
+**Outputs**
+
+* Contig-level assembly graph file in GFA format. Each `S` record is one contig of the FASTA file, carrying its sequence verbatim and tagged with `LN:i:`, and with `dp:i:` and `TP:Z:` when the metadata file is supplied. Each `L` record is an adjacency lifted from the edge-level links. Contig paths absent from the FASTA file are dropped.
+
+See [Building a contig-level graph](examples/flye2contig.md) for a worked example.
 
 ## `component`
 

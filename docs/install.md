@@ -69,6 +69,6 @@ If you prefer not to create a dedicated environment and only want to install *ag
 * [`loguru`](https://loguru.readthedocs.io/en/stable/) - for logging
 * [`bidict`](https://bidict.readthedocs.io/en/main/intro.html) - for bidirectional lookup
 * [`python-igraph`](https://python.igraph.org/en/stable/index.html) - for graph operations
-* [`biopython`](https://biopython.org/) - for sequence operations
+* [`rsbio-seq`](https://github.com/anuradhawick/rsbio-seq) - for fast FASTA/FASTQ reading and writing
 * [`pandas`](https://pandas.pydata.org/) - for dataframes
 * [`pycairo`](https://pycairo.readthedocs.io/en/latest/) - for plotting in igraph

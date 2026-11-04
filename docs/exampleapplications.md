@@ -251,6 +251,7 @@ import igraph as ig
 from bidict import bidict
 
 from agtools.core.unitig_graph import UnitigGraph
+from agtools.core.seqops import reverse_complement
 
 # ---- Input: unitig GFA from your assembler (SPAdes/Flye/etc.) ----
 gfa_path = "chr22_toy_bubbles.gfa"
@@ -291,8 +292,8 @@ def oriented_name_parts(oname):
 
 def oriented_seq(oname):
     seg, orient = oriented_name_parts(oname)
-    seq = ug.get_segment_sequence(seg)  # returns Bio.Seq.Seq
-    return str(seq if orient == "+" else seq.reverse_complement())
+    seq = ug.get_segment_sequence(seg)  # returns a plain str
+    return seq if orient == "+" else reverse_complement(seq)
 
 def stitch_oriented_path(v_ids):
     """Concatenate sequences for an oriented vertex path, subtracting edge overlaps."""

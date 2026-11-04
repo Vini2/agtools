@@ -1,6 +1,21 @@
 # Changelog
 
 ```
+== 1.2.0 ==
+
+- replaced biopython with rsbio-seq, reading FASTA through a samtools-style .fai index
+- added agtools.core.seqops.gc_count, gc_content, orient, canonical, clean, wrap
+  and ambiguity_fraction
+- GC content is now case-insensitive and counts the IUPAC code S, so soft-masked
+  assemblies no longer under-report GC
+- sequences are now returned as plain strings instead of Bio.Seq.Seq objects
+- FastaParser.get_index now returns the offset of the first sequence base rather than the header line
+- total length, N50 and L50 are computed from the index without reading sequence data
+- added FastaParser.iter_sequences and FastaParser.iter_lengths for streaming access
+- gzip-compressed inputs are now accepted for GFA, FASTG, ASQG and FASTA files
+- added subcommand flye2contig to build a contig-level GFA file from a Flye assembly graph
+- added separator parameter to the rename subcommand
+
 == 1.1.2 ==
 
 - fix issue with clean when handling myloasm GFA files

@@ -38,6 +38,7 @@ nav:
         - Concatenating multiple graphs: examples/concat.md
         - Filtering segments: examples/filter.md
         - Cleaning a graph file: examples/clean.md
+        - Building a contig-level graph: examples/flye2contig.md
         - Get component of a segment: examples/component.md
         - Format conversion: examples/formatconv.md
       - API Tutorial: tutorial.md

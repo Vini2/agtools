@@ -135,7 +135,7 @@ You can get the contig sequences using the contig name in the graph as follows.
 
 ```python
 >>> cg.get_contig_sequence('NODE_1_length_205_cov_1.0000_ID_1')
-Seq('CGCCCTCGCTCATGCACGATTGCGAAGGCTCCGGCATGCCATCTGAAGAAACAG...GAA')
+'CGCCCTCGCTCATGCACGATTGCGAAGGCTCCGGCATGCCATCTGAAGAAACAG...GAA'
 ```
 
 Note that the contigs have some descriptions after the name in the FASTA file. You can get them as follows.

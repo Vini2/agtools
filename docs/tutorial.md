@@ -61,14 +61,15 @@ You can call various functions to calculate graph- and sequence-based statistics
 (60706, 36)
 ```
 
-You can retrieve a sequence given the segment ID as follows. A `Bio.Seq.Seq` object will be returned.
+You can retrieve a sequence given the segment ID as follows. The sequence is returned as a plain `str`.
 
 ```python
 >>> seq = ug.get_segment_sequence("3042")
 >>> seq
-Seq('TGATTTTCGCGCGATTACTACGATGATTTCAAACGATTCCTCTGATTATTTCACGC')
->>> seq.reverse_complement()
-Seq('GCGTGAAATAATCAGAGGAATCGTTTGAAATCATCGTAGTAATCGCGCGAAAATCA')
+'TGATTTTCGCGCGATTACTACGATGATTTCAAACGATTCCTCTGATTATTTCACGC'
+>>> from agtools.core.seqops import reverse_complement
+>>> reverse_complement(seq)
+'GCGTGAAATAATCAGAGGAATCGTTTGAAATCATCGTAGTAATCGCGCGAAAATCA'
 ```
 
 !!! note
@@ -223,11 +224,11 @@ You can calculate graph and sequence statistics as follows.
 0.4350709899365387
 ```
 
-You can retrieve a sequence given the segment ID as follows. A `Bio.Seq.Seq` object will be returned.
+You can retrieve a sequence given the segment ID as follows. The sequence is returned as a plain `str`.
 
 ```python
 >>> cg.get_contig_sequence("NODE_189_length_56_cov_33.000000")
-Seq('TGGCTCTTCAGGATCCAGGGTGTAGTCGGGGTCTGAATCCTCCGGTCTCCAGGAGG')
+'TGGCTCTTCAGGATCCAGGGTGTAGTCGGGGTCTGAATCCTCCGGTCTCCAGGAGG'
 ```
 
 You can retrieve neighbouring contigs as follows.

@@ -200,3 +200,59 @@ digraph g {
 | **FASTG** | Useful when working with assembler-generated paths |
 | **ASQG** | Suitable for overlap-based assemblies |
 | **DOT** | Best for visualisation and debugging |
+
+---
+
+## Compressed input files
+
+Every file *agtools* reads can be supplied either as plain text or
+gzip-compressed. Compression is detected from the file contents, so the
+`.gz` suffix is conventional rather than required:
+
+```bash
+agtools gfa2fasta -g assembly_graph.gfa.gz -o segments.fasta
+agtools stats -g assembly_graph.gfa.gz
+```
+
+This applies to GFA, FASTG, ASQG, contig FASTA files, and the assembler
+path/info files (`contigs.paths`, `assembly_info.txt`). Output files are
+always written uncompressed.
+
+### A note on gzip versus BGZF
+
+FASTA files are read through [`rsbio-seq`](https://github.com/anuradhawick/rsbio-seq),
+which serves sequence lookups from a samtools-style `.fai` index. Index
+files are created automatically beside the FASTA file the first time it is
+read, and reused afterwards.
+
+Random access needs a block-compressed file, so the index can only be used
+for plain-text FASTA and for **BGZF**-compressed FASTA (what
+[`bgzip`](http://www.htslib.org/doc/bgzip.html) produces). An ordinary
+`gzip` file is a single compressed stream: reaching a record means
+decompressing everything before it, so no index can help. Such files still
+work, but *agtools* falls back to scanning them and logs a warning.
+
+The difference is large and grows with file size. On a 22 MB contigs file
+(96,751 contigs), 100 random sequence lookups took 0.03 s from a plain or
+BGZF file and 4.5 s from an ordinary gzip file. If your contigs are
+gzipped, recompressing once is worth it:
+
+```bash
+gunzip -c contigs.fasta.gz | bgzip > contigs.fasta.gz.tmp
+mv contigs.fasta.gz.tmp contigs.fasta.gz
+```
+
+BGZF files are valid gzip files, so other tools read them unchanged.
+
+### What the index buys you
+
+The `.fai` records every contig's name, length and offset, so *agtools*
+answers a good deal without touching sequence data at all. Counting contigs,
+listing names, testing membership, and computing total length, average length
+and N50/L50 are all served from the index. Only operations that genuinely need
+bases -- `get_contig_sequence`, `get_gc_content`, `gfa2fasta` -- read the FASTA
+file, and the indexed reader is not even opened until one of them is called.
+
+On a 788 MB SPAdes assembly (1.74 million contigs) this makes
+`calculate_total_length` and `calculate_n50_l50` run in about a second rather
+than reading 788 MB of sequence.
