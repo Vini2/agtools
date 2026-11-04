@@ -68,6 +68,17 @@ def test_unitig_graph_sequence_length_and_gc_metrics(tmp_path):
     assert ug.get_gc_content() == pytest.approx(6 / 14)
 
 
+def test_gc_content_counts_soft_masked_bases(tmp_path):
+    """Soft-masked (lowercase) segments must report the same GC as unmasked ones."""
+    gfa_file = tmp_path / "masked.gfa"
+    gfa_file.write_text("H\tVN:Z:1.0\nS\ta\tggggaaaa\nS\tb\tccAA\nS\tc\tAT\n")
+
+    ug = UnitigGraph.from_gfa(str(gfa_file))
+
+    assert ug.calculate_total_length() == 14
+    assert ug.get_gc_content() == pytest.approx(6 / 14)
+
+
 def test_get_segment_sequence_detects_length_mismatch_after_file_change(tmp_path):
     gfa_file = tmp_path / "graph.gfa"
     gfa_file.write_text("S\tseg1\tAAAA\n")
