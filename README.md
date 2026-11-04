@@ -75,19 +75,20 @@ Options:
   -h, --help     Show this message and exit.
 
 Commands:
-  stats      Compute statistics about the graph
-  rename     Rename segments, paths and walks in a GFA file
-  concat     Concatenate two or more GFA files
-  filter     Filter segments from GFA file
-  clean      Clean a GFA file based on segments in a FASTA file
-  component  Extract a component containing a given segment
-  fastg2gfa  Convert FASTG file to GFA format
-  gfa2fastg  Convert GFA file to FASTG format
-  asqg2gfa   Convert ASQG file to GFA format
-  gfa2asqg   Convert GFA file to ASQG format
-  gfa2dot    Convert GFA file to DOT format (GraphViz)
-  gfa2fasta  Get segments in FASTA format
-  gfa2adj    Get adjacency matrix of the assembly graph
+  stats        Compute statistics about the graph
+  rename       Rename segments, paths and walks in a GFA file
+  concat       Concatenate two or more GFA files
+  filter       Filter segments from GFA file
+  clean        Clean a GFA file based on segments in a FASTA file
+  flye2contig  Build a contig-level GFA file from a Flye assembly graph
+  component    Extract a component containing a given segment
+  fastg2gfa    Convert FASTG file to GFA format
+  gfa2fastg    Convert GFA file to FASTG format
+  asqg2gfa     Convert ASQG file to GFA format
+  gfa2asqg     Convert GFA file to ASQG format
+  gfa2dot      Convert GFA file to DOT format (GraphViz)
+  gfa2fasta    Get segments in FASTA format
+  gfa2adj      Get adjacency matrix of the assembly graph
 ```
 
 ## Documentation
