@@ -16,6 +16,7 @@ from .asqg2gfa import asqg2gfa
 from .clean import clean
 from .component import component
 from .concat import concat
+from .contigs2gfa import contigs2gfa
 from .flye2contig import flye2contig
 from .fastg2gfa import fastg2gfa
 from .filter import filter
@@ -33,6 +34,7 @@ __all__ = [
     "clean",
     "component",
     "concat",
+    "contigs2gfa",
     "flye2contig",
     "fastg2gfa",
     "filter",

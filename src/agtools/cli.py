@@ -427,6 +427,52 @@ def gfa2adj(ctx, graph, delimiter, output, log_file=None):
     logger.info(f"Adjacency matrix is written to {adj_path}")
 
 
+@main.command(**_click_command_opts)
+@click.option(
+    "--fasta",
+    "-f",
+    type=click.Path(exists=True, dir_okay=False),
+    required=True,
+    help="assembled contigs in FASTA format (plain or gzip)",
+)
+@click.option(
+    "--ksize",
+    "-k",
+    type=click.IntRange(min=1),
+    default=None,
+    help="use exactly k bases of overlap; overrides overlap bounds",
+)
+@click.option(
+    "--min-k",
+    "min_overlap",
+    type=click.IntRange(min=1),
+    default=21,
+    show_default=True,
+    help="minimum candidate k when the overlap length is unknown",
+)
+@click.option(
+    "--max-k",
+    "max_overlap",
+    type=click.IntRange(min=1),
+    default=255,
+    show_default=True,
+    help="maximum candidate k when the overlap length is unknown",
+)
+@_output
+@_log_file
+@click.pass_context
+def contigs2gfa(ctx, fasta, ksize, min_overlap, max_overlap, output, log_file=None):
+    """Infer a contig overlap GFA"""
+    begin_agtools(ctx, __version__, __url__, log_file)
+    logger.warning(
+        "Inferring terminal overlaps; original assembler topology may not be recovered"
+    )
+    result = _run_value_error_as_click(
+        commands.contigs2gfa, fasta, output, ksize, min_overlap, max_overlap
+    )
+    logger.info(f"Inferred contig graph written to {result}")
+
+
 def begin_agtools(
     ctx: click.Context, version: str, repo_url: str, log_file: str | None = None
 ):

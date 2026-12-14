@@ -41,7 +41,7 @@ def _parse_fastg(fastg_file: str) -> tuple:
     seq_lines = []
 
     with open_text(fastg_file, "rt") as f:
-        for line in f.readlines():
+        for line in f:
             line = line.strip()
 
             if line.startswith(">"):
