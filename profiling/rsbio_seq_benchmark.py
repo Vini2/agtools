@@ -57,7 +57,7 @@ row = {
     "bases_checksum": bases, "total_length": total_len,
     "n50": n50[0], "l50": n50[1], "gc": round(gc, 9),
 }
-out = pathlib.Path(os.environ["HOME"]) / "spades_bench3.csv"
+out = pathlib.Path(__file__).resolve().parent / "time_logs/rsbio_seq_spades_benchmark_res.csv"
 write_header = not out.exists()
 with out.open("a", newline="") as handle:
     writer = csv.DictWriter(handle, fieldnames=list(row))
