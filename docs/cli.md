@@ -21,6 +21,7 @@ Commands:
   clean        Clean a GFA file based on segments in a FASTA file
   flye2contig  Build a contig-level GFA file from a Flye assembly graph
   component    Extract a component containing a given segment
+  contigs2gfa  Infer a contig overlap GFA without rebuilding a de Bruijn graph
   fastg2gfa    Convert FASTG file to GFA format
   gfa2fastg    Convert GFA file to FASTG format
   asqg2gfa     Convert ASQG file to GFA format
@@ -28,6 +29,7 @@ Commands:
   gfa2dot      Convert GFA file to DOT format (GraphViz)
   gfa2fasta    Get segments in FASTA format
   gfa2adj      Get adjacency matrix of the assembly graph
+  contigs2gfa  Infer a contig overlap GFA.
 ```
 
 ## `stats`
@@ -450,3 +452,41 @@ Options:
 **Outputs**
 
 * A delimited file of the adjacency matrix
+
+## `contigs2gfa`
+
+Infer a contig-level overlap graph in GFA format when only assembled FASTA contigs remain.
+Each input contig becomes one segment, including isolated contigs. Contigs are
+never split into k-mers and no de Bruijn graph is built. 
+No all-pairs sequence alignment or comparison is performed.
+
+Run `agtools contigs2gfa--help` or `agtools contigs2gfa -h` to list the help message.
+
+```bash
+Usage: agtools contigs2gfa [OPTIONS]
+
+  Infer a contig overlap GFA.
+
+Options:
+  -f, --fasta FILE           assembled contigs in FASTA format (plain or gzip)
+                             [required]
+  -k, --ksize INTEGER RANGE  use exactly k bases of overlap; overrides overlap
+                             bounds  [x>=1]
+  --min-k INTEGER RANGE      minimum candidate k when the overlap length is
+                             unknown  [default: 21; x>=1]
+  --max-k INTEGER RANGE      maximum candidate k when the overlap length is
+                             unknown  [default: 255; x>=1]
+  -o, --output FILE          path to the output file, or '-' to write to
+                             stdout  [required]
+  -lf, --log-file FILE       optional path to write output logs; by default no
+                             log file is created
+  -h, --help                 Show this message and exit.
+```
+
+**Inputs**
+
+* Assembled contigs file
+
+**Outputs**
+
+* A GFA file of the inferred contig-level assembly graph
