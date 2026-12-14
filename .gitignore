@@ -177,6 +177,7 @@ demo/*.csv
 profiling/data/*
 profiling/time_logs/*
 profiling/plots/*
+
 # Sequence index files generated on demand
 *.fai
 *.gzi
