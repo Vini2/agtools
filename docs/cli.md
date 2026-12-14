@@ -29,7 +29,7 @@ Commands:
   gfa2dot      Convert GFA file to DOT format (GraphViz)
   gfa2fasta    Get segments in FASTA format
   gfa2adj      Get adjacency matrix of the assembly graph
-  contigs2gfa  Infer a contig overlap GFA.
+  contigs2gfa  Infer a contig overlap GFA
 ```
 
 ## `stats`
