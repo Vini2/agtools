@@ -17,6 +17,16 @@ from agtools.commands._output import open_output_file
 from agtools.core._io import open_text
 from agtools.log_config import logger
 
+__author__ = "Vijini Mallawaarachchi"
+__copyright__ = "Copyright 2025, agtools Project"
+__credits__ = ["Vijini Mallawaarachchi"]
+__license__ = "MIT"
+__version__ = __version__
+__maintainer__ = "Vijini Mallawaarachchi"
+__email__ = "viji.mallawaarachchi@gmail.com"
+__status__ = "Production"
+
+
 _INVALID_DNA = re.compile("[^ACGTRYSWKMBDHVN]")
 
 
