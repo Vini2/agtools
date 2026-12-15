@@ -568,12 +568,20 @@ class UnitigGraph:
                 "Total length of segments is zero, cannot calculate GC content"
             )
 
-        # Streamed rather than materialised, so memory stays flat on large
-        # assemblies.
-        total_gc = sum(
-            gc_count(sequence)
-            for sequence in (
-                self.get_segment_sequence(name) for name in self.segment_lengths
-            )
-        )
+        # Scan once instead of reopening and seeking for every segment. Keep
+        # only counts, with the last record winning as in segment_offsets.
+        counts = {}
+        with open_text(self.file_path, "rt", buffering=1024 * 1024) as handle:
+            for line in handle:
+                if line.startswith("S\t"):
+                    parts = line.rstrip().split("\t")
+                    name, sequence = parts[1:3]
+                    if name in self.segment_lengths:
+                        counts[name] = (len(sequence), gc_count(sequence))
+
+        total_gc = 0
+        for name, length in self.segment_lengths.items():
+            if name not in counts or counts[name][0] != length:
+                raise ValueError("Wrong sequence retrieved")
+            total_gc += counts[name][1]
         return total_gc / total_length

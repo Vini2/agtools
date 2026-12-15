@@ -468,6 +468,24 @@ class FastaParser:
         --------
         >>> total = sum(len(seq) for _, seq in parser.iter_sequences())
         """
+        if not _looks_like_fasta(self.file_path):
+            # The scan-index path accepts arbitrary extensions, while
+            # SeqReader requires a recognised extension to detect FASTA.
+            name = None
+            chunks = []
+            with open_text(self.file_path, "rt") as handle:
+                for line in handle:
+                    if line.startswith(">"):
+                        if name is not None:
+                            yield name, "".join(chunks)
+                        name = self._key_for(line[1:].strip())
+                        chunks = []
+                    elif name is not None:
+                        chunks.append(line.strip())
+                if name is not None:
+                    yield name, "".join(chunks)
+            return
+
         for record in SeqReader(self.file_path):
             yield self._key_for(record.id), record.seq
 

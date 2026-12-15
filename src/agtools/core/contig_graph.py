@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import warnings
+from collections import Counter
 
 import pandas as pd
 
@@ -412,19 +413,35 @@ class ContigGraph:
         0.42
         """
 
-        total_length = self.calculate_total_length()
+        parser = self.contig_parser
+        if hasattr(parser, "iter_sequences") and hasattr(parser, "lookup_key"):
+            wanted = Counter(parser.lookup_key(name) for name in self.contig_names)
+            # Retain scalar counts only. Last-record semantics match FASTA
+            # lookup even when assembler-specific keys collide.
+            counts = {}
+            for name, sequence in parser.iter_sequences():
+                if name in wanted:
+                    counts[name] = (len(sequence), gc_count(sequence))
+            total_length = sum(
+                length * wanted[name] for name, (length, _) in counts.items()
+            )
+            total_gc = sum(count * wanted[name] for name, (_, count) in counts.items())
+            for name in wanted.keys() - counts.keys():
+                warnings.warn(
+                    f"The sequence {name} is not found in the contigs FASTA file",
+                    RuntimeWarning,
+                )
+        else:
+            # Support lightweight/custom parsers exposing only get_sequence.
+            total_length = total_gc = 0
+            for name in self.contig_names:
+                sequence = parser.get_sequence(name)
+                total_length += len(sequence)
+                total_gc += gc_count(sequence)
 
         if total_length == 0:
             raise ValueError(
                 "Total length of contigs is zero, cannot calculate GC content"
             )
 
-        # Streamed rather than materialised, so memory stays flat on large
-        # assemblies.
-        total_gc = sum(
-            gc_count(sequence)
-            for sequence in (
-                self.contig_parser.get_sequence(name) for name in self.contig_names
-            )
-        )
         return total_gc / total_length
