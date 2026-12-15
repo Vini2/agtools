@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+import gzip
+
 import pytest
 
 from agtools.core.unitig_graph import UnitigGraph
@@ -77,6 +79,45 @@ def test_gc_content_counts_soft_masked_bases(tmp_path):
 
     assert ug.calculate_total_length() == 14
     assert ug.get_gc_content() == pytest.approx(6 / 14)
+
+
+@pytest.mark.parametrize("compressed", [False, True])
+def test_gc_content_reads_gfa_once_without_random_access(
+    tmp_path, monkeypatch, compressed
+):
+    gfa_file = tmp_path / ("graph.gfa.gz" if compressed else "graph.gfa")
+    content = "S\ta\tAAAA\nS\tb\tgcNN\nS\ta\tGGGG\n"
+    if compressed:
+        with gzip.open(gfa_file, "wt") as handle:
+            handle.write(content)
+    else:
+        gfa_file.write_text(content)
+    ug = UnitigGraph.from_gfa(str(gfa_file))
+    original_open = unitig_graph_module.open_text
+    opens = []
+
+    def tracked_open(*args, **kwargs):
+        opens.append(args[0])
+        return original_open(*args, **kwargs)
+
+    def reject_lookup(*args):
+        pytest.fail("GC calculation must not seek to individual sequences")
+
+    monkeypatch.setattr(unitig_graph_module, "open_text", tracked_open)
+    monkeypatch.setattr(UnitigGraph, "get_segment_sequence", reject_lookup)
+
+    assert ug.get_gc_content() == pytest.approx(6 / 8)
+    assert opens == [str(gfa_file)]
+
+
+def test_gc_content_detects_changed_segment_length(tmp_path):
+    gfa_file = tmp_path / "graph.gfa"
+    gfa_file.write_text("S\ta\tAAAA\n")
+    ug = UnitigGraph.from_gfa(str(gfa_file))
+    gfa_file.write_text("S\ta\tAA\n")
+
+    with pytest.raises(ValueError, match="Wrong sequence retrieved"):
+        ug.get_gc_content()
 
 
 def test_get_segment_sequence_detects_length_mismatch_after_file_change(tmp_path):

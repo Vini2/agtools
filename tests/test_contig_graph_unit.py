@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 
+import gzip
+
 import pytest
 from igraph import Graph
 
 from agtools.core.contig_graph import ContigGraph
+from agtools.core.fasta_parser import FastaParser
 
 
 class DummyParser:
@@ -71,3 +74,41 @@ def test_contig_graph_connected_components_and_metrics():
     assert cg.calculate_average_contig_length() == pytest.approx(8 / 3)
     assert cg.calculate_n50_l50() == (4, 1)
     assert cg.get_gc_content() == pytest.approx(4 / 8)
+
+
+@pytest.mark.parametrize("compressed", [False, True])
+@pytest.mark.parametrize("assembler", ["general", "megahit", "myloasm"])
+@pytest.mark.parametrize("extension", [".txt", ".fasta"])
+def test_gc_content_streams_selected_fasta_records(
+    tmp_path, monkeypatch, compressed, assembler, extension
+):
+    # .txt forces the scan path, including duplicate IDs and derived keys.
+    fasta = tmp_path / (f"contigs{extension}" + (".gz" if compressed else ""))
+    names = (
+        ["c1_first", "c2_first", "c1_last"]
+        if assembler == "myloasm"
+        else ["c1", "c2", "c1"]
+    )
+    content = (
+        f">{names[0]}\nAAAA\n>{names[1]}\ngcNN\n>extra\nGGGGGG\n>{names[2]}\nGGGG\n"
+    )
+    if compressed:
+        with gzip.open(fasta, "wt") as handle:
+            handle.write(content)
+    else:
+        fasta.write_text(content)
+    parser = FastaParser(
+        str(fasta),
+        assembler=assembler,
+        mapping={"a": "c1", "b": "c2", "alias": "c1"},
+    )
+    cg = _build_contig_graph()
+    cg.contig_parser = parser
+    cg.contig_names = ["a", "b", "alias"] if assembler == "megahit" else ["c1", "c2"]
+    expected = (10 / 12) if assembler == "megahit" else (6 / 8)
+
+    def reject_lookup(*args):
+        pytest.fail("GC calculation must not fetch individual sequences")
+
+    monkeypatch.setattr(parser, "get_sequence", reject_lookup)
+    assert cg.get_gc_content() == pytest.approx(expected)
