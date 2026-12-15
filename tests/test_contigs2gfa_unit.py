@@ -43,7 +43,9 @@ def _oracle(records, minimum, maximum):
 
 
 def _selection_oracle(records, minimum, maximum):
-    links = _oracle(records, minimum, maximum)
+    links = {
+        link for link in _oracle(records, minimum, maximum) if int(link[-1][:-1]) % 2
+    }
     ids = {name: 2 * i for i, (name, _) in enumerate(records)}
     best = [0] * (2 * len(records))
     for name, strand, other, direction, cigar in links:
@@ -83,9 +85,11 @@ def test_matches_exhaustive_oracle(tmp_path, seed, minimum, maximum):
         contigs2gfa(
             str(fasta), str(output), ksize=minimum, min_overlap=99, max_overlap=100
         )
-        assert _links(output) == expected
+        assert _links(output) == _oracle(records, minimum, minimum)
     lines = output.read_text().splitlines()
-    assert len([line for line in lines if line.startswith("L\t")]) == len(expected)
+    assert len([line for line in lines if line.startswith("L\t")]) == len(
+        _links(output)
+    )
     assert len([line for line in lines if line.startswith("S\t")]) == len(records)
 
 
@@ -133,7 +137,7 @@ def test_invalid_bounds(tmp_path, kwargs):
 )
 def test_cli_stdout_and_no_k(tmp_path, min_option, max_option):
     fasta = tmp_path / "in.fa"
-    fasta.write_text(">a\nACGTTGCA\n>b\nTGCACCCC\n")
+    fasta.write_text(">a\nACGTTGCAA\n>b\nTGCAACCCC\n")
     kwargs = {}
     if "mix_stderr" in inspect.signature(CliRunner).parameters:
         kwargs["mix_stderr"] = False
@@ -146,26 +150,26 @@ def test_cli_stdout_and_no_k(tmp_path, min_option, max_option):
             "-o",
             "-",
             min_option,
-            "4",
+            "5",
             max_option,
-            "4",
+            "5",
         ],
     )
     assert result.exit_code == 0, result.output
     assert result.stdout.startswith("H\tVN:Z:1.0")
-    assert "L\ta\t+\tb\t+\t4M" in result.stdout
+    assert "L\ta\t+\tb\t+\t5M" in result.stdout
     assert "INFO" not in result.stdout
 
 
 def test_long_contigs_only_terminal_matches(tmp_path):
     records = [
-        ("a", "ACGT" + "N" * 100000 + "GGTT"),
-        ("b", "GGTT" + "N" * 100000 + "ACGT"),
+        ("a", "ACGTA" + "N" * 100000 + "GGTTA"),
+        ("b", "GGTTA" + "N" * 100000 + "ACGTA"),
     ]
     fasta, output = tmp_path / "in.fa", tmp_path / "out.gfa"
     fasta.write_text("".join(f">{name}\n{seq}\n" for name, seq in records))
     contigs2gfa(str(fasta), str(output), min_overlap=4, max_overlap=8)
-    assert _links(output) == _oracle(records, 4, 8)
+    assert _links(output) == _oracle(records, 5, 5)
 
 
 def test_unknown_k_default_bounds(tmp_path):
@@ -387,3 +391,45 @@ def test_cli_unknown_k_reports_selected_length_and_emits_one_cigar(tmp_path):
     ]
     assert links and {line[-1] for line in links} == {"31M"}
     assert "Selected terminal overlap length 31 bp" in result.stderr
+
+
+def test_unknown_k_ignores_more_popular_even_overlaps(tmp_path):
+    records = _overlap_records([120] * 5 + [119] * 2)
+    fasta, output = tmp_path / "in.fa", tmp_path / "out.gfa"
+    fasta.write_text("".join(f">{name}\n{seq}\n" for name, seq in records))
+    assert len(_oracle(records, 120, 120)) > len(_oracle(records, 119, 119))
+    contigs2gfa(str(fasta), str(output), min_overlap=21, max_overlap=120)
+    assert _links(output) == _oracle(records, 119, 119)
+    assert _links(output)
+
+
+@pytest.mark.parametrize("minimum,maximum", [(22, 22), (22, 24), (21, 22)])
+def test_unknown_k_even_only_matches_leave_segments(tmp_path, minimum, maximum):
+    records = _overlap_records([22])
+    assert _selection_oracle(records, minimum, maximum) is None
+    fasta, output = tmp_path / "in.fa", tmp_path / "out.gfa"
+    fasta.write_text("".join(f">{name}\n{seq}\n" for name, seq in records))
+    contigs2gfa(str(fasta), str(output), min_overlap=minimum, max_overlap=maximum)
+    assert not _links(output)
+    assert sum(line.startswith("S\t") for line in output.read_text().splitlines()) == 2
+
+
+def test_unknown_k_checks_only_odd_lengths_after_terminal_cap(tmp_path, monkeypatch):
+    import importlib
+
+    module = importlib.import_module("agtools.commands.contigs2gfa")
+    overlap = "".join(random.Random(72).choices("ACGT", k=24))
+    fasta, output = tmp_path / "in.fa", tmp_path / "out.gfa"
+    fasta.write_text(f">a\nN{overlap}\n>b\n{overlap}N\n")
+    checked = []
+    original = module._EndpointHashes.candidates
+
+    def candidates(self, resolved=None):
+        checked.append(self.length)
+        return original(self, resolved)
+
+    monkeypatch.setattr(module._EndpointHashes, "candidates", candidates)
+    contigs2gfa(str(fasta), str(output), min_overlap=20, max_overlap=255)
+    assert checked and max(checked) == 23
+    assert all(length % 2 for length in checked)
+    assert not _links(output)
