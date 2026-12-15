@@ -39,7 +39,7 @@ nav:
         - Filtering segments: examples/filter.md
         - Cleaning a graph file: examples/clean.md
         - Building a Flye contig-level graph: examples/flye2contig.md
-        - Inferring assembly graph from contigs: examples/contig2gfa.md
+        - Inferring assembly graph from contigs: examples/contigs2gfa.md
         - Get component of a segment: examples/component.md
         - Format conversion: examples/formatconv.md
       - API Tutorial: tutorial.md
