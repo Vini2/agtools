@@ -13,6 +13,7 @@ from tempfile import TemporaryDirectory, TemporaryFile
 import numpy as np
 import pandas as pd
 
+from agtools import __version__
 from agtools.commands._output import open_output_file
 from agtools.core._io import open_text
 from agtools.log_config import logger
