@@ -284,22 +284,27 @@ class _EndpointHashes:
 
 
 def _select_overlap(hashes, minimum, maximum):
-    """Choose the mode of each end's longest exact overlap, favoring longer ties.
+    """Choose each end's longest odd overlap, then its mode with longer ties.
 
     Each oriented contig end votes once. Repeated matching partners cannot
     inflate its vote. Descending search resolves an end after its first exact
     match, avoiding enumeration of its shorter overlaps during selection.
     """
     ends = _DiskBytes(hashes.ends_file)
+    minimum |= 1
     resolved = np.zeros(2 * hashes.count, dtype=np.bool_)
     remaining = int(np.count_nonzero(hashes.svalid >= minimum))
     if not remaining:
         return None
     # Lengths above every valid terminal run cannot have any matches.
     maximum = min(maximum, int(hashes.svalid.max()))
+    if maximum % 2 == 0:
+        maximum -= 1
+    if maximum < minimum:
+        return None
     hashes.move_to(maximum)
     selected, best_support, selected_hashes = None, 0, None
-    for overlap in range(maximum, minimum - 1, -1):
+    for overlap in range(maximum, minimum - 1, -2):
         hashes.move_to(overlap)
         support = 0
         for source, target in hashes.candidates(resolved):
@@ -357,7 +362,7 @@ def contigs2gfa(fasta_path, output_path, ksize=None, min_overlap=21, max_overlap
     Only max_overlap bases from each end are indexed. Full sequences and end
     strings are spooled to disk, not retained in RAM. One length and one hash
     partition are joined at a time; candidates are verified with exact ends.
-    Unknown k selects one global length from the longest-overlap end support,
+    Unknown k selects one global odd length from longest-overlap end support,
     then emits only exact links of that selected length.
     """
     if ksize is not None:
@@ -385,7 +390,7 @@ def contigs2gfa(fasta_path, output_path, ksize=None, min_overlap=21, max_overlap
             ends.flush()
             names.flush()
             hashes = _EndpointHashes(ends, left, right, max_overlap)
-            if min_overlap == max_overlap:
+            if ksize is not None:
                 hashes.move_to(min_overlap)
                 selected = min_overlap
             else:
