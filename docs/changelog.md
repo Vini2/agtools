@@ -1,6 +1,12 @@
 # Changelog
 
 ```
+== 1.3.0 ==
+
+- added `contigs2gfa` to infer contig overlap graphs from FASTA files using fixed or automatically inferred overlap lengths.
+- memory-efficient overlap inference using rolling hashes, partitioned indexing and disk-backed storage, avoiding exhaustive pairwise comparisons.
+- reduced memory usage in fastg2gfa through streaming file parsing.
+
 == 1.2.0 ==
 
 - replaced biopython with rsbio-seq, reading FASTA through a samtools-style .fai index
