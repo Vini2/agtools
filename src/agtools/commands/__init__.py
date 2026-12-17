@@ -1,5 +1,9 @@
 """agtools: A Software Framework to Manipulate Assembly Graphs"""
 
+import sys
+from importlib import import_module
+from types import ModuleType
+
 from agtools import __version__
 
 __author__ = "Vijini Mallawaarachchi"
@@ -11,22 +15,6 @@ __maintainer__ = "Vijini Mallawaarachchi"
 __email__ = "viji.mallawaarachchi@gmail.com"
 __status__ = "Production"
 
-
-from .asqg2gfa import asqg2gfa
-from .clean import clean
-from .component import component
-from .concat import concat
-from .contigs2gfa import contigs2gfa
-from .flye2contig import flye2contig
-from .fastg2gfa import fastg2gfa
-from .filter import filter
-from .gfa2adj import gfa2adj
-from .gfa2asqg import gfa2asqg
-from .gfa2dot import gfa2dot
-from .gfa2fasta import gfa2fasta
-from .gfa2fastg import gfa2fastg
-from .rename import rename
-from .stats import stats
 
 __all__ = [
     "__version__",
@@ -46,3 +34,34 @@ __all__ = [
     "rename",
     "stats",
 ]
+
+
+_COMMAND_NAMES = frozenset(__all__) - {"__version__"}
+
+
+def __getattr__(name):
+    """Load command implementations only when their public function is requested."""
+    if name not in _COMMAND_NAMES:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    module = import_module(f".{name}", __name__)
+    command = getattr(module, name)
+    globals()[name] = command
+    return command
+
+
+def __dir__():
+    return sorted(set(globals()) | _COMMAND_NAMES)
+
+
+class _CommandPackage(ModuleType):
+    def __getattribute__(self, name):
+        value = super().__getattribute__(name)
+        # Importing a submodule directly binds it on its parent package.
+        # Keep the existing commands.<name>(...) API callable in that case.
+        if name in _COMMAND_NAMES and isinstance(value, ModuleType):
+            value = getattr(value, name)
+            setattr(self, name, value)
+        return value
+
+
+sys.modules[__name__].__class__ = _CommandPackage
