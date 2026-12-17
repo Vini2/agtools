@@ -4,6 +4,9 @@
 == 1.3.1 ==
 
 - minor updates to contigs2gfa
+- implemented streaming in gfa2fasta
+- implemented sequential GC calculation for unitig and contig graphs
+- minor updates to improve loading
 
 == 1.3.0 ==
 
